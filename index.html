@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Судоку Магазин — Анкета</title>
+ <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+ <style>
+   :root {
+     --ink: #1a1209;
+     --paper: #f5f0e8;
+     --accent: #c8342a;
+     --gold: #b8962e;
+     --light: #ece7d8;
+     --grid: #2a1f0e;
+   }
+
+
+   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+   body {
+     background-color: var(--paper);
+     background-image:
+       repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,100,0.12) 28px),
+       repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(180,160,100,0.12) 28px);
+     font-family: 'Crimson Pro', serif;
+     min-height: 100vh;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     padding: 2rem;
+   }
+
+
+   .page {
+     max-width: 700px;
+     width: 100%;
+   }
+
+
+   /* Masthead */
+   .masthead {
+     text-align: center;
+     border-top: 4px solid var(--ink);
+     border-bottom: 4px solid var(--ink);
+     padding: 0.6rem 0;
+     margin-bottom: 0.2rem;
+     position: relative;
+   }
+   .masthead::before, .masthead::after {
+     content: '';
+     display: block;
+     height: 1px;
+     background: var(--ink);
+     margin: 3px 0;
+   }
+   .issue-line {
+     font-family: 'Crimson Pro', serif;
+     font-size: 0.75rem;
+     letter-spacing: 0.25em;
+     text-transform: uppercase;
+     color: var(--gold);
+     margin-bottom: 0.3rem;
+   }
+   .masthead h1 {
+     font-family: 'Playfair Display', serif;
+     font-size: clamp(2.8rem, 8vw, 5rem);
+     font-weight: 900;
+     letter-spacing: -0.02em;
+     line-height: 1;
+     color: var(--ink);
+   }
+   .masthead h1 span { color: var(--accent); }
+   .tagline {
+     font-style: italic;
+     font-size: 1.1rem;
+     color: var(--grid);
+     margin-top: 0.3rem;
+   }
+
+
+   /* Decorative grid strip */
+   .grid-strip {
+     display: flex;
+     justify-content: center;
+     gap: 3px;
+     padding: 0.7rem 0;
+     border-bottom: 2px solid var(--ink);
+     margin-bottom: 1.5rem;
+   }
+   .cell {
+     width: 22px;
+     height: 22px;
+     border: 1.5px solid var(--ink);
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     font-family: 'Playfair Display', serif;
+     font-size: 0.8rem;
+     font-weight: 700;
+     color: var(--ink);
+     background: var(--paper);
+     transition: all 0.2s;
+   }
+   .cell.filled { background: var(--ink); color: var(--paper); }
+   .cell.accent { background: var(--accent); color: white; }
+
+
+   /* Article header */
+   .article-head {
+     display: flex;
+     align-items: baseline;
+     gap: 0.8rem;
+     margin-bottom: 0.8rem;
+   }
+   .rubric {
+     font-size: 0.7rem;
+     letter-spacing: 0.2em;
+     text-transform: uppercase;
+     background: var(--accent);
+     color: white;
+     padding: 2px 8px;
+     font-family: 'Crimson Pro', serif;
+   }
+   .article-head h2 {
+     font-family: 'Playfair Display', serif;
+     font-size: 1.5rem;
+     color: var(--ink);
+     font-weight: 700;
+   }
+
+
+   .intro {
+     font-size: 1.15rem;
+     line-height: 1.7;
+     color: var(--grid);
+     margin-bottom: 1.8rem;
+     border-left: 3px solid var(--gold);
+     padding-left: 1rem;
+     font-style: italic;
+   }
+
+
+   /* Error */
+   .error-box {
+     background: #fff0ee;
+     border: 2px solid var(--accent);
+     padding: 0.8rem 1.2rem;
+     margin-bottom: 1.2rem;
+     font-size: 1rem;
+     color: var(--accent);
+     display: flex;
+     align-items: center;
+     gap: 0.5rem;
+   }
+
+
+   /* Form */
+   .form-grid {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 1.2rem;
+     margin-bottom: 1.2rem;
+   }
+   .field {
+     display: flex;
+     flex-direction: column;
+     gap: 0.35rem;
+   }
+   .field.full { grid-column: 1 / -1; }
+
+
+   label {
+     font-size: 0.7rem;
+     letter-spacing: 0.18em;
+     text-transform: uppercase;
+     font-family: 'Crimson Pro', serif;
+     color: var(--gold);
+     font-weight: 600;
+   }
+
+
+   input[type="text"],
+   select {
+     background: white;
+     border: 1.5px solid var(--ink);
+     padding: 0.6rem 0.8rem;
+     font-family: 'Crimson Pro', serif;
+     font-size: 1.1rem;
+     color: var(--ink);
+     outline: none;
+     transition: border-color 0.2s, box-shadow 0.2s;
+     width: 100%;
+     appearance: none;
+     -webkit-appearance: none;
+   }
+   input[type="text"]:focus,
+   select:focus {
+     border-color: var(--accent);
+     box-shadow: 3px 3px 0 var(--accent);
+   }
+
+
+   .select-wrap {
+     position: relative;
+   }
+   .select-wrap::after {
+     content: '▾';
+     position: absolute;
+     right: 0.8rem;
+     top: 50%;
+     transform: translateY(-50%);
+     pointer-events: none;
+     color: var(--gold);
+     font-size: 1rem;
+   }
+
+
+   .divider {
+     height: 1px;
+     background: linear-gradient(to right, transparent, var(--ink), transparent);
+     margin: 1.2rem 0;
+   }
+
+
+   .submit-row {
+     display: flex;
+     align-items: center;
+     gap: 1.2rem;
+   }
+
+
+   button[type="submit"] {
+     background: var(--ink);
+     color: var(--paper);
+     border: none;
+     padding: 0.75rem 2.5rem;
+     font-family: 'Playfair Display', serif;
+     font-size: 1rem;
+     font-weight: 700;
+     letter-spacing: 0.06em;
+     cursor: pointer;
+     transition: background 0.2s, transform 0.1s;
+     position: relative;
+   }
+   button[type="submit"]:hover {
+     background: var(--accent);
+   }
+   button[type="submit"]:active { transform: scale(0.97); }
+
+
+   .submit-note {
+     font-style: italic;
+     font-size: 0.95rem;
+     color: #888;
+   }
+
+
+   /* Footer */
+   .footer-strip {
+     margin-top: 2rem;
+     border-top: 3px double var(--ink);
+     padding-top: 0.5rem;
+     display: flex;
+     justify-content: space-between;
+     font-size: 0.75rem;
+     letter-spacing: 0.1em;
+     text-transform: uppercase;
+     color: var(--gold);
+   }
+
+
+   @media (max-width: 520px) {
+     .form-grid { grid-template-columns: 1fr; }
+     .field.full { grid-column: 1; }
+   }
+ </style>
+</head>
+<body>
+<div class="page">
+
+
+ <!-- Masthead -->
+ <div class="masthead">
+   <div class="issue-line">Брой 47 · Пролет 2025 · Издание за ценители</div>
+   <h1>СУДО<span>КУ</span></h1>
+   <div class="tagline">Магазинът на числата и логиката</div>
+ </div>
+
+
+ <!-- Decorative sudoku strip -->
+ <div class="grid-strip">
+   {% set nums = [5,'',3,'',7,'',1,2,8] %}
+   {% for i in range(9) %}
+     {% if i == 2 %}
+       <div class="cell accent">3</div>
+     {% elif i == 4 %}
+       <div class="cell filled">7</div>
+     {% elif i == 0 %}
+       <div class="cell">5</div>
+     {% elif i == 6 %}
+       <div class="cell">1</div>
+     {% elif i == 7 %}
+       <div class="cell filled">2</div>
+     {% else %}
+       <div class="cell"></div>
+     {% endif %}
+   {% endfor %}
+ </div>
+
+
+ <!-- Article header -->
+ <div class="article-head">
+   <span class="rubric">Анкета</span>
+   <h2>Читателски профил</h2>
+ </div>
+
+
+ <p class="intro">
+   Помогнете ни да направим Судоку Магазин още по-добър! Споделете вашите предпочитания и ние ще адаптираме следващите броеве специално за вас.
+ </p>
+
+
+ {% if error %}
+ <div class="error-box">
+   <span>⚠</span> {{ error }}
+ </div>
+ {% endif %}
+
+
+ <form method="POST" action="/result">
+
+
+   <div class="form-grid">
+     <!-- Name -->
+     <div class="field">
+       <label for="name">Вашето ime</label>
+       <input type="text" id="name" name="name" placeholder="напр. Иван Петров" />
+     </div>
+
+
+     <!-- Solving time -->
+     <div class="field">
+       <label for="solving_time">Средно време за решаване</label>
+       <div class="select-wrap">
+         <select id="solving_time" name="solving_time">
+           <option value="">— изберете —</option>
+           <option value="под 10 минути">⚡ Под 10 минути</option>
+           <option value="10–30 минути">🕐 10–30 минути</option>
+           <option value="30–60 минути">⏳ 30–60 минути</option>
+           <option value="над 1 час">🧘 Над 1 час</option>
+         </select>
+       </div>
+     </div>
+
+
+     <!-- Difficulty -->
+     <div class="field">
+       <label for="difficulty">Любима трудност</label>
+       <div class="select-wrap">
+         <select id="difficulty" name="difficulty">
+           <option value="">— изберете —</option>
+           <option value="Лесно (★☆☆☆)">★☆☆☆ Лесно</option>
+           <option value="Средно (★★☆☆)">★★☆☆ Средно</option>
+           <option value="Трудно (★★★☆)">★★★☆ Трудно</option>
+           <option value="Експерт (★★★★)">★★★★ Експерт</option>
+         </select>
+       </div>
+     </div>
+
+
+     <!-- Favorite section -->
+     <div class="field">
+       <label for="section">Любима рубрика в Магазина</label>
+       <div class="select-wrap">
+         <select id="section" name="section">
+           <option value="">— изберете —</option>
+           <option value="Класически судоку">🔢 Класически судоку</option>
+           <option value="Диагонален судоку">↗ Диагонален судоку</option>
+           <option value="Killer судоку">💥 Killer судоку</option>
+           <option value="Съвети и стратегии">📚 Съвети и стратегии</option>
+           <option value="Турнири и резултати">🏆 Турнири и резултати</option>
+         </select>
+       </div>
+     </div>
+   </div>
+
+
+   <div class="divider"></div>
+
+
+   <div class="submit-row">
+     <button type="submit">Изпрати анкетата →</button>
+     <span class="submit-note">Всички отговори са анонимни.</span>
+   </div>
+ </form>
+
+
+ <div class="footer-strip">
+   <span>© 2025 Судоку Магазин</span>
+   <span>издава се от Логика ЕООД</span>
+   <span>www.sudokumagazin.bg</span>
+ </div>
+
+
+</div>
+</body>
+</html>
